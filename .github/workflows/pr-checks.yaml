@@ -36,7 +36,7 @@ jobs:
               name=$(echo "$check" | jq -r '.name')
               status=$(echo "$check" | jq -r '.status')
               conclusion=$(echo "$check" | jq -r '.conclusion')
-              if echo "$EXCLUDE" | grep -qF "$name"; then
+              if printf '%s\n' "$EXCLUDE" | tr ',' '\n' | grep -qFx "${name%% / *}"; then
                 continue
               fi
               echo "  $name: status=$status conclusion=$conclusion"
