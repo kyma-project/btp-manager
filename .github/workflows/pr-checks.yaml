@@ -26,7 +26,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          EXCLUDE="markdown-link-check,enable-auto-merge,run-govulncheck,scan,run-e2e-sap-btp-manager-secret-customization-test,restricted-gate,build-image,run-ca-bundle-probe-e2e,build-probe-image,All checks passed"
+          EXCLUDE="markdown-link-check,enable-auto-merge,run-govulncheck,scan,run-e2e-sap-btp-manager-secret-customization-test,restricted-gate,build-image,run-ca-bundle-probe-e2e,build-probe-image,checks-passed"
           sleep 120
           for i in $(seq 1 15); do
             echo "Attempt $i: checking status of all checks..."
