@@ -33,13 +33,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          sleep 60
           for i in $(seq 1 15); do
             conclusion=$(gh api repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs \
               --jq '.check_runs[] | select(.name == "build-image / Build image") | .conclusion' 2>/dev/null | head -1)
             echo "Attempt $i: conclusion='$conclusion'"
             [ "$conclusion" = "success" ] && exit 0
-            [ "$conclusion" = "failure" ] || [ "$conclusion" = "cancelled" ] && echo "Check failed with: $conclusion" && exit 1
+            if [ "$conclusion" = "failure" ] || [ "$conclusion" = "cancelled" ]; then
+              echo "Check failed with: $conclusion" && exit 1
+            fi
             sleep 60
           done
           echo "Timed out waiting for build-image / Build image" && exit 1
