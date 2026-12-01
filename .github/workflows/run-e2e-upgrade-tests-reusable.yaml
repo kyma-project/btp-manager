@@ -29,22 +29,6 @@ jobs:
       - name: Prepare k3s cluster and docker registry
         run: "./scripts/testing/k3s-setup.sh --wait"
 
-      - name: Wait for image to be ready
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          for i in $(seq 1 15); do
-            conclusion=$(gh api repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs \
-              --jq '.check_runs[] | select(.name == "build-image / Build image") | .conclusion' 2>/dev/null | head -1)
-            echo "Attempt $i: conclusion='$conclusion'"
-            [ "$conclusion" = "success" ] && exit 0
-            if [ "$conclusion" = "failure" ] || [ "$conclusion" = "cancelled" ]; then
-              echo "Check failed with: $conclusion" && exit 1
-            fi
-            sleep 60
-          done
-          echo "Timed out waiting for build-image / Build image" && exit 1
-
       - name: Run tests
         env:
           SM_CLIENT_ID: ${{ secrets.CLIENT_ID }}
