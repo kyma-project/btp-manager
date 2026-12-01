@@ -19,24 +19,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up go environment
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: 'go.mod'
 
       - name: Prepare k3s cluster and docker registry
         run: "./scripts/testing/k3s-setup.sh --wait"
-
-      - name: Wait for image to be ready
-        uses: wechuli/allcheckspassed@1e77c91db5ec91faa94bf441f91b91327d269ab0
-        with:
-          delay: '1'
-          retries: '15'
-          polling_interval: '1'
-          checks_include: 'build-image / Build image'
-          verbose: true
 
       - name: Run tests
         env:
