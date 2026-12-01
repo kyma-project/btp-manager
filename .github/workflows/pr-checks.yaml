@@ -22,10 +22,41 @@ jobs:
         run: | 
           echo "Draft PRs are not checked"
           exit 1
-      - uses: wechuli/allcheckspassed@1e77c91db5ec91faa94bf441f91b91327d269ab0
-        with:
-          delay: '2'
-          retries: '15'
-          polling_interval: '1'
-          checks_exclude: 'markdown-link-check,enable-auto-merge,run-govulncheck,scan,run-e2e-sap-btp-manager-secret-customization-test,restricted-gate,build-image,run-ca-bundle-probe-e2e,build-probe-image'
-          verbose: true
+      - name: Wait for all checks to pass
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          EXCLUDE="markdown-link-check,enable-auto-merge,run-govulncheck,scan,run-e2e-sap-btp-manager-secret-customization-test,restricted-gate,build-image,run-ca-bundle-probe-e2e,build-probe-image,checks-passed"
+          sleep 120
+          for i in $(seq 1 15); do
+            echo "Attempt $i: checking status of all checks..."
+            failed=false
+            pending=false
+            checks=$(gh api repos/${{ github.repository }}/commits/${{ github.event.pull_request.head.sha }}/check-runs \
+              --paginate --jq '.check_runs[] | @json') || exit 1
+            if [ -z "$checks" ]; then
+              echo "No checks found yet, waiting 60s..."
+              sleep 60
+              continue
+            fi
+            while IFS= read -r check; do
+              name=$(echo "$check" | jq -r '.name')
+              status=$(echo "$check" | jq -r '.status')
+              conclusion=$(echo "$check" | jq -r '.conclusion')
+              if printf '%s\n' "$EXCLUDE" | tr ',' '\n' | grep -qFx "${name%% / *}"; then
+                continue
+              fi
+              echo "  $name: status=$status conclusion=$conclusion"
+              if [ "$conclusion" = "failure" ] || [ "$conclusion" = "cancelled" ] || [ "$conclusion" = "timed_out" ]; then
+                echo "Check '$name' failed with: $conclusion"
+                failed=true
+              elif [ "$status" != "completed" ]; then
+                pending=true
+              fi
+            done <<< "$checks"
+            $failed && exit 1
+            $pending || exit 0
+            echo "Some checks still pending, waiting 60s..."
+            sleep 60
+          done
+          echo "Timed out waiting for checks to complete" && exit 1
