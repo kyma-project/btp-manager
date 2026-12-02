@@ -11,6 +11,7 @@ env:
 permissions:
   contents: write
   id-token: write
+  actions: read
   
 on:
   workflow_dispatch:
@@ -436,6 +437,15 @@ jobs:
 
       - name: Publish release
         env:
-          GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }} # We do use bot token here to trigger workflow uploading logs
+          GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
         run: |
           gh release edit ${{ inputs.name }} --draft=false
+
+  upload-release-report:
+    name: Upload release report
+    needs: [ publish-release ]
+    if: ${{ needs.publish-release.result == 'success' }}
+    uses: kyma-project/compliancy/.github/workflows/notify-release-report.yml@9004358f37681a4fd7f5bf629fa1a1897ac28bda
+    secrets: inherit
+    with:
+      release_version: ${{ inputs.name }}
