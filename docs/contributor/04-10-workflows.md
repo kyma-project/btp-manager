@@ -27,7 +27,7 @@ to upload the operand's container images into the Kyma container images reposito
   As a base, it takes a chart from the `module-chart/chart` and values to [override](../../module-chart/overrides.yaml).
   After Helm finishes templating with the applied overrides, the generated resources are put into `module-resources/apply`. The script removes all container images for the operator from the chart's [deployment manifest](../../module-resources/apply/deployment.yml).
   The operator dynamically sets the container images by reading [environment variables with container images](../../config/manager/set_external_images.yaml).
-  The resources used in the previous version but not used in the new version are placed under `module-resource/delete`.
+  The resources used in the previous version but not used in the new version are placed under `module-resources/delete`.
   While iterating over the `sap-btp-service-operator` resources, the script also keeps track of the GVKs to generate RBAC rules in [`btpoperator_controller.go`](https://github.com/kyma-project/btp-manager/blob/5a8420347c6a526f158fde7c41c3842eb54e2fda/controllers/btpoperator_controller.go#L135-L146), which feeds into RBAC **ClusterRole** in the [`role.yaml`](https://github.com/kyma-project/btp-manager/blob/5a8420347c6a526f158fde7c41c3842eb54e2fda/config/rbac/role.yaml#L1) resource kept in sync with `make manifests` just like any standard [kubebuilder operator](https://book-v2.book.kubebuilder.io/reference/markers/rbac.html).
   The script excludes all resources with a Helm hook "pre-delete" as it is not necessary to apply it. Additionally, all excluded resources are added to the `module-resources/excluded` folder, where you can see what was excluded.
 
