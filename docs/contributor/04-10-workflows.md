@@ -5,8 +5,7 @@
 The workflow performs the following actions:
 
 - Updates the chart (`module-chart/chart`) to the latest version
-- Uploads the operand's container images to the Kyma container images repository (
-  `europe-docker.pkg.dev/kyma-project/prod`)
+- Uploads the operand's container images to the Kyma container images repository (`europe-docker.pkg.dev/kyma-project/prod`)
 - Renders the resource templates from the newest chart
 - Creates a PR with the changes.
 
@@ -21,36 +20,23 @@ works on the following shell scripts:
   for the **repository** and **tag** fields.
 
 After both scripts run, the workflow creates a pull request that is auto-merged into the `main` branch. Only a limited
-subset of GitHub checks is executed. The merge commit triggers
-the [sync-external-images](../../.github/workflows/sync-external-images.yaml) workflow, which runs the Image Syncer tool
+subset of GitHub checks is executed. The merge commit triggers the [sync-external-images](../../.github/workflows/sync-external-images.yaml) workflow, which runs the Image Syncer tool
 to upload the operand's container images into the Kyma container images repository.
 
-- `make-module-resources.sh` - uses Helm to render Kubernetes resources templates. As a base, it takes a chart from the
-  `module-chart/chart` and values to [override](../../module-chart/overrides.yaml). After Helm finishes templating with
-  the applied overrides, the generated resources are put into `module-resources/apply`. The script removes all container
-  images for the operator from the chart's [deployment manifest](../../module-resources/apply/deployment.yml). The
-  operator dynamically sets the container images by
-  reading [environment variables with container images](../../config/manager/set_external_images.yaml). The resources
-  used in the previous version but not used in the new version are placed under `module-resource/delete`.
-  While iterating over the `sap-btp-service-operator` resources, the script also keeps track of the GVKs
-  to generate RBAC rules in [
-  `btpoperator_controller.go`](https://github.com/kyma-project/btp-manager/blob/5a8420347c6a526f158fde7c41c3842eb54e2fda/controllers/btpoperator_controller.go#L135-L146),
-  which feeds into RBAC **ClusterRole** in the [
-  `role.yaml`](https://github.com/kyma-project/btp-manager/blob/5a8420347c6a526f158fde7c41c3842eb54e2fda/config/rbac/role.yaml#L1)
-  resource kept in sync with `make manifests` just like any
-  standard [kubebuilder operator](https://book-v2.book.kubebuilder.io/reference/markers/rbac.html). The script excludes
-  all resources with a Helm hook "pre-delete" as it is not necessary to apply it. Additionally, all excluded resources
-  are added to the `module-resources/excluded` folder, where you can see what was excluded.
+- `make-module-resources.sh` - uses Helm to render Kubernetes resources templates.
+  As a base, it takes a chart from the `module-chart/chart` and values to [override](../../module-chart/overrides.yaml).
+  After Helm finishes templating with the applied overrides, the generated resources are put into `module-resources/apply`. The script removes all container images for the operator from the chart's [deployment manifest](../../module-resources/apply/deployment.yml).
+  The operator dynamically sets the container images by reading [environment variables with container images](../../config/manager/set_external_images.yaml).
+  The resources used in the previous version but not used in the new version are placed under `module-resources/delete`.
+  While iterating over the `sap-btp-service-operator` resources, the script also keeps track of the GVKs to generate RBAC rules in [`btpoperator_controller.go`](https://github.com/kyma-project/btp-manager/blob/5a8420347c6a526f158fde7c41c3842eb54e2fda/controllers/btpoperator_controller.go#L135-L146), which feeds into RBAC **ClusterRole** in the [`role.yaml`](https://github.com/kyma-project/btp-manager/blob/5a8420347c6a526f158fde7c41c3842eb54e2fda/config/rbac/role.yaml#L1) resource kept in sync with `make manifests` just like any standard [kubebuilder operator](https://book-v2.book.kubebuilder.io/reference/markers/rbac.html).
+  The script excludes all resources with a Helm hook "pre-delete" as it is not necessary to apply it. Additionally, all excluded resources are added to the `module-resources/excluded` folder, where you can see what was excluded.
 
-- `add_module_managed_images_envs.sh` - sets container images environment variables in [
-  `set_external_images.yaml`](../../config/manager/set_external_images.yaml) based on `external-images.yaml`. The script
-  has strict definitions of environment variables and container images and requires manual adjustments when new
-  container images appear in the upstream chart.
+- `add_module_managed_images_envs.sh` - sets container images environment variables in [`set_external_images.yaml`](../../config/manager/set_external_images.yaml) based on `external-images.yaml`.
+  The script has strict definitions of environment variables and container images and requires manual adjustments when new container images appear in the upstream chart.
 
 All these scripts can be triggered manually from the developer's computer.
 
-To keep `module-chart/chart` in sync with the [upstream](https://github.com/SAP/sap-btp-service-operator), you must not
-apply any manual changes there.
+To keep `module-chart/chart` in sync with the [upstream](https://github.com/SAP/sap-btp-service-operator), you must not apply any manual changes there.
 
 ## Release Workflow
 
@@ -98,23 +84,9 @@ when a pull request contains changes to these protected directories.
 
 ## E2E BTP Manager Secret Customization Test Workflow
 
-The [
-`run-e2e-sap-btp-manager-secret-customization-test`](/.github/workflows/run-e2e-sap-btp-manager-secret-customization-test.yaml)
-workflow runs the E2E BTP Manager secret customization tests by calling the [
-`run-e2e-sap-btp-manager-secret-customization-test-reusable`](/.github/workflows/run-e2e-sap-btp-manager-secret-customization-test-reusable.yaml)
+The [`run-e2e-sap-btp-manager-secret-customization-test`](/.github/workflows/run-e2e-sap-btp-manager-secret-customization-test.yaml)
+workflow runs the E2E BTP Manager secret customization tests by calling the [`run-e2e-sap-btp-manager-secret-customization-test-reusable`](/.github/workflows/run-e2e-sap-btp-manager-secret-customization-test-reusable.yaml)
 workflow.
-
-## Upload Release Logs as Assets Workflow
-
-The [`upload-release-logs`](/.github/workflows/upload-release-logs.yml) workflow uploads the logs from the release
-workflow as assets to the corresponding GitHub release. It is triggered on every published release event.
-
-The workflow performs the following steps:
-
-1. Checks out the repository
-2. Waits for the "Create and promote release" workflow to finish if it is still in progress
-3. Downloads logs from all attempts of the "Create and promote release" workflow for the current release
-4. Uploads the downloaded logs as assets to the current GitHub release
 
 ## Reusable Workflows
 
@@ -154,8 +126,7 @@ The workflow performs the following actions:
 
 ### E2E BTP Manager Secret Customization Test
 
-The [
-`run-e2e-sap-btp-manager-secret-customization-test-reusable`](/.github/workflows/run-e2e-sap-btp-manager-secret-customization-test-reusable.yaml)
+The [`run-e2e-sap-btp-manager-secret-customization-test-reusable`](/.github/workflows/run-e2e-sap-btp-manager-secret-customization-test-reusable.yaml)
 workflow runs the E2E BTP Manager secret customization test on the k3s cluster.
 The following parameters are required from the calling workflow:
 

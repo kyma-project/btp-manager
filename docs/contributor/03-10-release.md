@@ -32,7 +32,6 @@ Execute the release, submit, and promote scenario in one of the following ways:
    - Use the **Create release with version submit** GitHub action and then, the **Promote module to channel** GitHub action to promote the released version to a specific channel.
    - Use the following GitHub actions: first **Create release**, then **Submit module version**, and finally **Promote module to channel**.
 
-
 ## Create a Release
 
 ![Release diagram](../assets/release.drawio.svg)
@@ -53,6 +52,7 @@ To create a release, follow these steps:
 7. If in step "Run the **Create release** GitHub action", you chose to bump the config files, the GitHub action creates a PR with updated `component-config.yaml` and `set_external_images.yaml` that includes the new GitHub tag version.
 8. The GitHub action creates a GitHub tag and draft release with the provided name. The GitHub action also uploads module manifests in the `btp-manager.yaml` file and the module's default custom resource (CR) in the `btp-operator.yaml` as GitHub release assets.
 9. If you chose to publish the release in step "Run the **Create release** GitHub action", the GitHub action publishes the release.
+10. If the release was published, the GitHub action uploads the release report using the Kyma Compliancy workflow.
 
 ##  Create Release With Version Submit
 
@@ -75,6 +75,7 @@ To create a release, follow these steps:
 8. The GitHub action creates a GitHub tag and draft release with the provided name. The GitHub action also uploads module manifests in the `btp-manager.yaml` file and module's default CR in the `btp-operator.yaml` as GitHub release assets.
 9. If you chose to publish in step "Run the **Create release** GitHub action", the GitHub action publishes the release.
 10. In the `module-manifests` repository, the GitHub action creates a PR with `module-config.yaml` for the new version of the module. If the PR for the given version already exists, the GitHub action updates the existing PR with the new `module-config.yaml`.
+11. If the release was published, the GitHub action also uploads the release report using the Kyma Compliancy workflow.
 
 > [!NOTE]
 > The PR created in the `module-manifests` repository is not automatically merged. It requires a code owner's approval. Once the PR is merged, the Submission Pipeline is triggered, pushing the generated ModuleTemplate to the `/kyma/kyma-modules` repository.
