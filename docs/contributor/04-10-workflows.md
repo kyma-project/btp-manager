@@ -98,10 +98,8 @@ when a pull request contains changes to these protected directories.
 
 ## E2E BTP Manager Secret Customization Test Workflow
 
-The [
-`run-e2e-sap-btp-manager-secret-customization-test`](/.github/workflows/run-e2e-sap-btp-manager-secret-customization-test.yaml)
-workflow runs the E2E BTP Manager secret customization tests by calling the [
-`run-e2e-sap-btp-manager-secret-customization-test-reusable`](/.github/workflows/run-e2e-sap-btp-manager-secret-customization-test-reusable.yaml)
+The [`run-e2e-sap-btp-manager-secret-customization-test`](/.github/workflows/run-e2e-sap-btp-manager-secret-customization-test.yaml)
+workflow runs the E2E BTP Manager secret customization tests by calling the [`run-e2e-sap-btp-manager-secret-customization-test-reusable`](/.github/workflows/run-e2e-sap-btp-manager-secret-customization-test-reusable.yaml)
 workflow.
 
 ## Upload Release Logs as Assets Workflow
