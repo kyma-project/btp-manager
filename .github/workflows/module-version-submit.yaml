@@ -174,10 +174,11 @@ jobs:
               exit 0
           fi
 
+          PR_BODY=$(printf '### Release Details\n\n- **Release:** %s/%s\n- **Release Owner:** %s\n- **Risk Assessment:** Low\n' "${BTP_MANAGER_RELEASES_URL}" "${TAG}" "${{ vars.RELEASE_OWNER }}")
           gh pr create \
             -B main \
             -H ${BRANCH_NAME} \
             -R https://${{ vars.GH_TOOLS_HOST }}/kyma/${{ vars.MODULE_MANIFESTS_REPO_NAME }}/ \
             --title "Submit BTP Manager version ${TAG}" \
-            --body "${BTP_MANAGER_RELEASES_URL}/${TAG}" \
+            --body "${PR_BODY}" \
             | tee $GITHUB_STEP_SUMMARY
