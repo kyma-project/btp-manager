@@ -171,7 +171,7 @@ jobs:
               exit 0
           fi
 
-          PR_BODY=$(printf '### Release Details\n\n- **Release:** %s/%s\n- **Release Owner:** Piotr Kopczynski (@I303806)\n- **Risk Assessment:** Low\n' "${BTP_MANAGER_RELEASES_URL}" "${TAG}")
+          PR_BODY=$(printf '### Release Details\n\n- **Release:** %s/%s\n- **Release Owner:** %s\n- **Risk Assessment:** Low\n' "${BTP_MANAGER_RELEASES_URL}" "${TAG}" "${{ vars.RELEASE_OWNER }}")
           gh pr create \
             -B main \
             -H ${BRANCH_NAME} \
