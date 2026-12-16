@@ -167,9 +167,7 @@ func (r *BtpOperatorReconciler) SetDeprovisioningHandler(h deprovisioning.Handle
 //+kubebuilder:rbac:groups="coordination.k8s.io",resources=leases,verbs=create;get;list;update
 //+kubebuilder:rbac:groups="",resources="namespaces",verbs=get;list;watch
 //+kubebuilder:rbac:groups="",resources="pods",verbs=get;list;delete
-//+kubebuilder:rbac:groups="",resources="events",verbs=create;delete;get;list;patch;update;watch
-//+kubebuilder:rbac:groups="authentication.k8s.io",resources=tokenreviews,verbs=create
-//+kubebuilder:rbac:groups="authorization.k8s.io",resources=subjectaccessreviews,verbs=create
+//+kubebuilder:rbac:groups="",resources="events",verbs=create
 //+kubebuilder:rbac:groups="networking.k8s.io",resources="networkpolicies",verbs=get;list;watch;create;update;patch;delete;deletecollection
 //+kubebuilder:rbac:groups="",resources="serviceaccounts",verbs=get;create;update;patch;deletecollection
 //+kubebuilder:rbac:groups="",resources="services",verbs=get;create;update;patch;deletecollection
@@ -178,9 +176,9 @@ func (r *BtpOperatorReconciler) SetDeprovisioningHandler(h deprovisioning.Handle
 //+kubebuilder:rbac:groups="apiextensions.k8s.io",resources="customresourcedefinitions",verbs=get;list;watch;create;update;patch;deletecollection
 //+kubebuilder:rbac:groups="apps",resources="deployments",verbs=get;list;watch;create;update;patch;delete;deletecollection
 //+kubebuilder:rbac:groups="rbac.authorization.k8s.io",resources="clusterrolebindings",verbs=get;create;update;patch;deletecollection
-//+kubebuilder:rbac:groups="rbac.authorization.k8s.io",resources="clusterroles",verbs=get;list;watch;create;update;patch;delete;deletecollection;bind
+//+kubebuilder:rbac:groups="rbac.authorization.k8s.io",resources="clusterroles",verbs=get;list;watch;create;update;patch;delete;deletecollection
 //+kubebuilder:rbac:groups="rbac.authorization.k8s.io",resources="rolebindings",verbs=get;create;update;patch;deletecollection
-//+kubebuilder:rbac:groups="rbac.authorization.k8s.io",resources="roles",verbs=get;list;watch;create;update;patch;delete;deletecollection;bind
+//+kubebuilder:rbac:groups="rbac.authorization.k8s.io",resources="roles",verbs=get;list;watch;create;update;patch;delete;deletecollection
 //+kubebuilder:rbac:groups="",resources="configmaps",verbs=deletecollection
 //+kubebuilder:rbac:groups="",resources="secrets",verbs=deletecollection
 //+kubebuilder:rbac:groups="services.cloud.sap.com",resources="servicebindings",verbs=deletecollection
