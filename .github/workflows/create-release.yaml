@@ -107,17 +107,14 @@ jobs:
     needs: [validate-release]
     uses: "./.github/workflows/run-unit-tests-reusable.yaml"
 
-  get-sm-credentials:
-    name: Get SM credentials
+  create-sm-service-binding:
+    name: Create SM service binding
     needs: [validate-release]
     if: ${{ inputs.credentials == 'real' }}
     runs-on: ubuntu-latest
     outputs:
-      sm-client-id: ${{ steps.create-binding.outputs.sm-client-id }}
-      sm-client-secret: ${{ steps.create-binding.outputs.sm-client-secret }}
-      sm-url: ${{ steps.create-binding.outputs.sm-url }}
-      sm-token-url: ${{ steps.create-binding.outputs.sm-token-url }}
-      instance-id: ${{ steps.create-binding.outputs.instance-id }}
+      sm-binding-name: ${{ steps.create-binding.outputs.sm-binding-name }}
+      sm-instance-id: ${{ steps.create-binding.outputs.sm-instance-id }}
     steps:
       - name: Download BTP CLI
         run: |
@@ -148,30 +145,19 @@ jobs:
         id: create-binding
         run: |
           BINDING_NAME=$(cat /proc/sys/kernel/random/uuid)
-          BINDING_RAW=$(btp --format json create services/binding \
+          btp create services/binding \
             --name "$BINDING_NAME" \
             --instance-name "e2e-test-sm" \
             --subaccount "${{ vars.BTP_SUBACCOUNT_ID }}" \
-            --wait)
-          BINDING=$(echo "$BINDING_RAW" | jq -r '.credentials')
-          SM_URL=$(echo "$BINDING" | jq -r '.sm_url')
-          SM_CLIENT_ID=$(echo "$BINDING" | jq -r '.clientid')
-          SM_TOKEN_URL=$(echo "$BINDING" | jq -r '.url')
-          SM_CLIENT_SECRET=$(echo "$BINDING" | jq -r '.clientsecret')
-          echo "SM_URL=$SM_URL"
-          echo "SM_CLIENT_ID=$SM_CLIENT_ID"
-          echo "SM_TOKEN_URL=$SM_TOKEN_URL"
-          echo "sm-client-id=$(echo -n "$SM_CLIENT_ID" | base64 -w 0)" >> "$GITHUB_OUTPUT"
-          echo "sm-client-secret=$(echo -n "$SM_CLIENT_SECRET" | base64 -w 0)" >> "$GITHUB_OUTPUT"
-          echo "sm-url=$(echo -n "$SM_URL" | base64 -w 0)" >> "$GITHUB_OUTPUT"
-          echo "sm-token-url=$(echo -n "$SM_TOKEN_URL" | base64 -w 0)" >> "$GITHUB_OUTPUT"
-          echo "instance-id=$(echo "$BINDING_RAW" | jq -r '.service_instance_id')" >> "$GITHUB_OUTPUT"
-          echo "::add-mask::$SM_CLIENT_SECRET"
+            --wait
+          echo "Service binding created: $BINDING_NAME"
+          echo "sm-binding-name=$BINDING_NAME" >> "$GITHUB_OUTPUT"
+          echo "sm-instance-id=$(btp --format json get services/binding --name "$BINDING_NAME" --subaccount "${{ vars.BTP_SUBACCOUNT_ID }}" | jq -r '.service_instance_id')" >> "$GITHUB_OUTPUT"
 
   run-e2e-tests:
     name: E2E tests
-    needs: [build-image, build-probe-image, get-sm-credentials]
-    if: ${{ !cancelled() && needs.build-image.result == 'success' && needs.build-probe-image.result == 'success' && (inputs.credentials == 'dummy' || needs.get-sm-credentials.result == 'success') }}
+    needs: [build-image, build-probe-image, create-sm-service-binding]
+    if: ${{ !cancelled() && needs.build-image.result == 'success' && needs.build-probe-image.result == 'success' && (inputs.credentials == 'dummy' || needs.create-sm-service-binding.result == 'success') }}
     uses: "./.github/workflows/run-e2e-tests-reusable.yaml"
     secrets: inherit
     with:
@@ -180,10 +166,7 @@ jobs:
       image-repo: europe-docker.pkg.dev/kyma-project/prod/btp-manager
       credentials-mode: ${{ github.event.inputs.credentials }}
       last-k3s-versions: ${{ vars.LAST_K3S_VERSIONS }}
-      sm-client-id: ${{ needs.get-sm-credentials.outputs.sm-client-id }}
-      sm-client-secret: ${{ needs.get-sm-credentials.outputs.sm-client-secret }}
-      sm-url: ${{ needs.get-sm-credentials.outputs.sm-url }}
-      sm-token-url: ${{ needs.get-sm-credentials.outputs.sm-token-url }}
+      sm-binding-name: ${{ needs.create-sm-service-binding.outputs.sm-binding-name }}
 
   run-stress-tests:
     name: Stress tests
@@ -244,8 +227,8 @@ jobs:
 
   run-performance-tests:
     name: Performance tests
-    needs: [build-image, build-probe-image, get-sm-credentials]
-    if: ${{ !cancelled() && needs.build-image.result == 'success' && needs.build-probe-image.result == 'success' && needs.get-sm-credentials.result == 'success' }}
+    needs: [build-image, build-probe-image, create-sm-service-binding]
+    if: ${{ !cancelled() && needs.build-image.result == 'success' && needs.build-probe-image.result == 'success' && needs.create-sm-service-binding.result == 'success' }}
     uses: "./.github/workflows/run-performance-tests-reusable.yaml"
     secrets: inherit
     with:
@@ -253,24 +236,18 @@ jobs:
       image-tag: ${{ github.event.inputs.name }}
       image-repo: europe-docker.pkg.dev/kyma-project/prod/btp-manager
       credentials-mode: real
-      sm-client-id: ${{ needs.get-sm-credentials.outputs.sm-client-id }}
-      sm-client-secret: ${{ needs.get-sm-credentials.outputs.sm-client-secret }}
-      sm-url: ${{ needs.get-sm-credentials.outputs.sm-url }}
-      sm-token-url: ${{ needs.get-sm-credentials.outputs.sm-token-url }}
+      sm-binding-name: ${{ needs.create-sm-service-binding.outputs.sm-binding-name }}
 
   run-e2e-upgrade-tests:
     name: E2E upgrade tests
-    needs: [build-image, build-probe-image, get-sm-credentials]
+    needs: [build-image, build-probe-image, create-sm-service-binding]
     secrets: inherit
     if: ${{ inputs.credentials == 'real' }}
     uses: "./.github/workflows/run-e2e-upgrade-tests-reusable.yaml"
     with:
       image-tag: ${{ github.event.inputs.name }}
       image-repo: europe-docker.pkg.dev/kyma-project/prod/btp-manager
-      sm-client-id: ${{ needs.get-sm-credentials.outputs.sm-client-id }}
-      sm-client-secret: ${{ needs.get-sm-credentials.outputs.sm-client-secret }}
-      sm-url: ${{ needs.get-sm-credentials.outputs.sm-url }}
-      sm-token-url: ${{ needs.get-sm-credentials.outputs.sm-token-url }}
+      sm-binding-name: ${{ needs.create-sm-service-binding.outputs.sm-binding-name }}
 
   run-e2e-upgrade-while-deleting-tests:
     name: E2E upgrade while deleting tests
@@ -304,7 +281,7 @@ jobs:
 
   delete-sm-credentials:
     name: Delete SM service binding
-    needs: [get-sm-credentials, run-e2e-tests, run-stress-tests, run-performance-tests, run-e2e-upgrade-tests, run-e2e-upgrade-while-deleting-tests, run-e2e-sap-btp-manager-secret-customization-test, run-ca-bundle-probe-e2e]
+    needs: [create-sm-service-binding, run-e2e-tests, run-stress-tests, run-performance-tests, run-e2e-upgrade-tests, run-e2e-upgrade-while-deleting-tests, run-e2e-sap-btp-manager-secret-customization-test, run-ca-bundle-probe-e2e]
     if: ${{ always() && inputs.credentials == 'real' }}
     runs-on: ubuntu-latest
     steps:
@@ -314,7 +291,7 @@ jobs:
           bash <(curl https://cli.btp.cloud.sap/btpcli-install.sh) -o .btpcli
           echo "$(pwd)/.btpcli" >> "$GITHUB_PATH"
 
-      - name: Delete provisioning service bindings
+      - name: Delete SM service bindings
         if: always()
         run: |
           JWT=$(curl -s \
@@ -330,7 +307,7 @@ jobs:
             --jwt "$JWT"
           BINDING_NAMES=$(btp --format json list services/binding \
             --subaccount "${{ vars.BTP_SUBACCOUNT_ID }}" \
-            --fields-filter "service_instance_id eq '${{ needs.get-sm-credentials.outputs.instance-id }}'" \
+            --fields-filter "service_instance_id eq '${{ needs.create-sm-service-binding.outputs.sm-instance-id }}'" \
             | jq -r '.[].name')
           COUNT=$(echo "$BINDING_NAMES" | grep -c . || true)
           echo "Found $COUNT binding(s) to delete:"
