@@ -60,6 +60,9 @@ jobs:
 
   run-e2e-matrix:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     needs: prepare-tests
     timeout-minutes: 12
     strategy:
