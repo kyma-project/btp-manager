@@ -31,6 +31,10 @@ on:
         required: false
         type: string
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   prepare-tests:
     # job waits until Prow job uploads docker image
@@ -57,9 +61,6 @@ jobs:
 
   run-e2e-matrix:
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
     needs: prepare-tests
     timeout-minutes: 12
     strategy:
