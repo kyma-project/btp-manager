@@ -26,9 +26,24 @@ on:
         required: false
         default: 1
         type: string
+      sm-client-id:
+        description: Base64-encoded SM client ID
+        required: false
+        type: string
+      sm-client-secret:
+        description: Base64-encoded SM client secret
+        required: false
+        type: string
+      sm-url:
+        description: Base64-encoded SM URL
+        required: false
+        type: string
+      sm-token-url:
+        description: Base64-encoded SM token URL
+        required: false
+        type: string
 
 permissions:
-  id-token: write
   contents: read
 
 jobs:
@@ -83,60 +98,12 @@ jobs:
         run: |
           sed -i "s|europe-docker.pkg.dev/kyma-project/prod/ca-bundle-probe:[^ ]*|europe-docker.pkg.dev/kyma-project/prod/ca-bundle-probe:${{ inputs.image-tag }}|g" config/manager/set_external_images.yaml
 
-      - name: Download BTP CLI
-        run: |
-          mkdir .btpcli
-          bash <(curl https://cli.btp.cloud.sap/btpcli-install.sh) -o .btpcli
-          echo "$(pwd)/.btpcli" >> "$GITHUB_PATH"
-
-      - name: Get GitHub-issued JWT
-        id: get-jwt
-        run: |
-          JWT=$(curl -s \
-            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            -H "Accept: application/json; api-version=2.0" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=${{ vars.IAS_TENANT_URL_STAGE }}" \
-            | jq -r '.value')
-          echo "::add-mask::$JWT"
-          echo "jwt=$JWT" >> "$GITHUB_OUTPUT"
-
-      - name: Login to SAP BTP via JWT
-        run: |
-          btp login \
-            --url "${{ vars.BTP_CLI_URL_STAGE }}" \
-            --subdomain "${{ vars.BTP_GLOBAL_ACCOUNT_STAGE }}" \
-            --idp "${{ vars.BTP_IDP_STAGE }}" \
-            --jwt "${{ steps.get-jwt.outputs.jwt }}"
-
-      - name: Create service binding
-        run: |
-          BINDING_NAME=$(cat /proc/sys/kernel/random/uuid)
-          echo "BINDING_NAME=$BINDING_NAME" >> "$GITHUB_ENV"
-          BINDING_RAW=$(btp --format json create services/binding \
-            --name "$BINDING_NAME" \
-            --instance-name "e2e-test-sm" \
-            --subaccount "${{ vars.BTP_SUBACCOUNT_ID }}" \
-            --wait)
-          BINDING=$(echo "$BINDING_RAW" | jq -r '.credentials')
-          SM_URL=$(echo "$BINDING" | jq -r '.sm_url')
-          CLIENT_ID=$(echo "$BINDING" | jq -r '.clientid')
-          TOKEN_URL=$(echo "$BINDING" | jq -r '.url')
-          CLIENT_SECRET=$(echo "$BINDING" | jq -r '.clientsecret')
-          echo "::add-mask::$CLIENT_SECRET"
-          echo "SM_URL=$SM_URL"
-          echo "CLIENT_ID=$CLIENT_ID"
-          echo "TOKEN_URL=$TOKEN_URL"
-          echo "SM_CLIENT_ID=$(echo -n "$CLIENT_ID" | base64)" >> "$GITHUB_ENV"
-          echo "SM_CLIENT_SECRET=$(echo -n "$CLIENT_SECRET" | base64)" >> "$GITHUB_ENV"
-          echo "SM_URL=$(echo -n "$SM_URL" | base64)" >> "$GITHUB_ENV"
-          echo "SM_TOKEN_URL=$(echo -n "$TOKEN_URL" | base64)" >> "$GITHUB_ENV"
-
       - name: Install BTP operator
         env:
-          SM_CLIENT_ID: ${{ env.SM_CLIENT_ID }}
-          SM_CLIENT_SECRET: ${{ env.SM_CLIENT_SECRET }}
-          SM_URL: ${{ env.SM_URL }}
-          SM_TOKEN_URL: ${{ env.SM_TOKEN_URL }}
+          SM_CLIENT_ID: ${{ inputs.sm-client-id }}
+          SM_CLIENT_SECRET: ${{ inputs.sm-client-secret }}
+          SM_URL: ${{ inputs.sm-url }}
+          SM_TOKEN_URL: ${{ inputs.sm-token-url }}
         run: "./scripts/testing/install_module.sh ${{ inputs.image-repo }}:${{ inputs.image-tag }} ${{ inputs.credentials-mode }}"
 
       - name: Run EnableLimitedCache test
