@@ -41,3 +41,30 @@ jobs:
             --subdomain "${{ vars.BTP_GLOBAL_ACCOUNT_STAGE }}" \
             --idp "${{ vars.BTP_IDP_STAGE }}" \
             --jwt "${{ steps.get-jwt.outputs.jwt }}"
+
+      - name: Create service binding
+        run: |
+          BINDING_NAME=$(cat /proc/sys/kernel/random/uuid)
+          echo "BINDING_NAME=$BINDING_NAME" >> "$GITHUB_ENV"
+          echo "Creating binding: $BINDING_NAME"
+          BINDING_RAW=$(btp --format json create services/binding \
+            --name "$BINDING_NAME" \
+            --instance-name "e2e-test-sm" \
+            --subaccount "${{ vars.BTP_SUBACCOUNT_ID }}" \
+            --wait)
+          INSTANCE_ID=$(echo "$BINDING_RAW" | jq -r '.service_instance_id')
+          echo "INSTANCE_ID=$INSTANCE_ID" >> "$GITHUB_ENV"
+          echo "Service instance ID: $INSTANCE_ID"
+          BINDING=$(echo "$BINDING_RAW" | jq -r '.credentials')
+          URL=$(echo "$BINDING" | jq -r '.endpoints.provisioning_service_url')
+          CLIENT_ID=$(echo "$BINDING" | jq -r '.uaa.clientid')
+          UAA_URL=$(echo "$BINDING" | jq -r '.uaa.url')
+          echo "URL=$URL" >> "$GITHUB_ENV"
+          echo "CLIENT_ID=$CLIENT_ID" >> "$GITHUB_ENV"
+          echo "UAA_URL=$UAA_URL" >> "$GITHUB_ENV"
+          echo "URL=$URL"
+          echo "CLIENT_ID=$CLIENT_ID"
+          echo "UAA_URL=$UAA_URL"
+          SECRET=$(echo "$BINDING" | jq -r '.uaa.clientsecret')
+          echo "::add-mask::$SECRET"
+          echo "CLIENT_SECRET=$SECRET" >> "$GITHUB_ENV"
