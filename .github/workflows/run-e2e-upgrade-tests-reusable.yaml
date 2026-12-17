@@ -13,13 +13,15 @@ on:
         description: Binary image tag
         required: true
         type: string
+
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   run-e2e-upgrade-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      id-token: write
-      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
