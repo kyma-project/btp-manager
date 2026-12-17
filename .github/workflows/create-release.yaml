@@ -145,11 +145,11 @@ jobs:
         id: create-binding
         run: |
           BINDING_NAME=$(cat /proc/sys/kernel/random/uuid)
-          btp create services/binding \
+          btp --format json create services/binding \
             --name "$BINDING_NAME" \
             --instance-name "e2e-test-sm" \
             --subaccount "${{ vars.BTP_SUBACCOUNT_ID }}" \
-            --wait
+            --wait > /dev/null
           echo "Service binding created: $BINDING_NAME"
           echo "sm-binding-name=$BINDING_NAME" >> "$GITHUB_OUTPUT"
           echo "sm-instance-id=$(btp --format json get services/binding --name "$BINDING_NAME" --subaccount "${{ vars.BTP_SUBACCOUNT_ID }}" | jq -r '.service_instance_id')" >> "$GITHUB_OUTPUT"
