@@ -31,9 +31,6 @@ on:
         required: false
         type: string
 
-permissions:
-  contents: read
-
 jobs:
   prepare-tests:
     # job waits until Prow job uploads docker image

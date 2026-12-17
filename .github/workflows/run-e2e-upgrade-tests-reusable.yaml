@@ -18,9 +18,6 @@ on:
         required: false
         type: string
 
-permissions:
-  contents: read
-
 jobs:
   run-e2e-upgrade-tests:
     runs-on: ubuntu-latest

@@ -24,9 +24,6 @@ on:
         required: false
         type: string
 
-permissions:
-  contents: read
-
 jobs:
   frequent-secret-update-test:
     runs-on: ubuntu-latest
