@@ -56,15 +56,16 @@ jobs:
           echo "INSTANCE_ID=$INSTANCE_ID" >> "$GITHUB_ENV"
           echo "Service instance ID: $INSTANCE_ID"
           BINDING=$(echo "$BINDING_RAW" | jq -r '.credentials')
-          URL=$(echo "$BINDING" | jq -r '.endpoints.provisioning_service_url')
-          CLIENT_ID=$(echo "$BINDING" | jq -r '.uaa.clientid')
-          UAA_URL=$(echo "$BINDING" | jq -r '.uaa.url')
-          echo "URL=$URL" >> "$GITHUB_ENV"
+          SM_URL=$(echo "$BINDING" | jq -r '.sm_url')
+          CLIENT_ID=$(echo "$BINDING" | jq -r '.clientid')
+          TOKEN_URL=$(echo "$BINDING" | jq -r '.url')
+          echo "SM_URL=$SM_URL" >> "$GITHUB_ENV"
           echo "CLIENT_ID=$CLIENT_ID" >> "$GITHUB_ENV"
-          echo "UAA_URL=$UAA_URL" >> "$GITHUB_ENV"
-          echo "URL=$URL"
+          echo "TOKEN_URL=$TOKEN_URL" >> "$GITHUB_ENV"
+          echo "SM_URL=$SM_URL"
           echo "CLIENT_ID=$CLIENT_ID"
-          echo "UAA_URL=$UAA_URL"
-          SECRET=$(echo "$BINDING" | jq -r '.uaa.clientsecret')
-          echo "::add-mask::$SECRET"
-          echo "CLIENT_SECRET=$SECRET" >> "$GITHUB_ENV"
+          echo "TOKEN_URL=$TOKEN_URL"
+          CLIENT_SECRET=$(echo "$BINDING" | jq -r '.clientsecret')
+          echo "::add-mask::$CLIENT_SECRET"
+          echo "CLIENT_SECRET=$CLIENT_SECRET" >> "$GITHUB_ENV"
+          [ -n "$CLIENT_SECRET" ] || { echo "CLIENT_SECRET is empty"; exit 1; }
