@@ -160,15 +160,16 @@ jobs:
           echo "SM_URL=$SM_URL"
           echo "SM_CLIENT_ID=$SM_CLIENT_ID"
           echo "SM_TOKEN_URL=$SM_TOKEN_URL"
-          echo "sm-client-id=$(echo -n "$SM_CLIENT_ID" | base64)" >> "$GITHUB_OUTPUT"
-          echo "sm-client-secret=$(echo -n "$SM_CLIENT_SECRET" | base64)" >> "$GITHUB_OUTPUT"
-          echo "sm-url=$(echo -n "$SM_URL" | base64)" >> "$GITHUB_OUTPUT"
-          echo "sm-token-url=$(echo -n "$SM_TOKEN_URL" | base64)" >> "$GITHUB_OUTPUT"
+          echo "sm-client-id=$(echo -n "$SM_CLIENT_ID" | base64 -w 0)" >> "$GITHUB_OUTPUT"
+          echo "sm-client-secret=$(echo -n "$SM_CLIENT_SECRET" | base64 -w 0)" >> "$GITHUB_OUTPUT"
+          echo "sm-url=$(echo -n "$SM_URL" | base64 -w 0)" >> "$GITHUB_OUTPUT"
+          echo "sm-token-url=$(echo -n "$SM_TOKEN_URL" | base64 -w 0)" >> "$GITHUB_OUTPUT"
           echo "instance-id=$(echo "$BINDING_RAW" | jq -r '.service_instance_id')" >> "$GITHUB_OUTPUT"
 
   run-e2e-tests:
     name: E2E tests
     needs: [build-image, build-probe-image, get-sm-credentials]
+    if: ${{ !cancelled() && needs.build-image.result == 'success' && needs.build-probe-image.result == 'success' && (inputs.credentials == 'dummy' || needs.get-sm-credentials.result == 'success') }}
     uses: "./.github/workflows/run-e2e-tests-reusable.yaml"
     secrets: inherit
     with:
@@ -242,6 +243,7 @@ jobs:
   run-performance-tests:
     name: Performance tests
     needs: [build-image, build-probe-image, get-sm-credentials]
+    if: ${{ !cancelled() && needs.build-image.result == 'success' && needs.build-probe-image.result == 'success' && needs.get-sm-credentials.result == 'success' }}
     uses: "./.github/workflows/run-performance-tests-reusable.yaml"
     secrets: inherit
     with:
