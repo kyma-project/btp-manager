@@ -112,14 +112,12 @@ jobs:
     needs: [validate-release]
     if: ${{ inputs.credentials == 'real' }}
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
     outputs:
       sm-client-id: ${{ steps.create-binding.outputs.sm-client-id }}
       sm-client-secret: ${{ steps.create-binding.outputs.sm-client-secret }}
       sm-url: ${{ steps.create-binding.outputs.sm-url }}
       sm-token-url: ${{ steps.create-binding.outputs.sm-token-url }}
+      instance-id: ${{ steps.create-binding.outputs.instance-id }}
     steps:
       - name: Download BTP CLI
         run: |
@@ -168,6 +166,7 @@ jobs:
           echo "sm-client-secret=$(echo -n "$SM_CLIENT_SECRET" | base64)" >> "$GITHUB_OUTPUT"
           echo "sm-url=$(echo -n "$SM_URL" | base64)" >> "$GITHUB_OUTPUT"
           echo "sm-token-url=$(echo -n "$SM_TOKEN_URL" | base64)" >> "$GITHUB_OUTPUT"
+          echo "instance-id=$(echo "$BINDING_RAW" | jq -r '.service_instance_id')" >> "$GITHUB_OUTPUT"
 
   run-e2e-tests:
     name: E2E tests
@@ -301,9 +300,47 @@ jobs:
       image-tag: ${{ github.event.inputs.name }}
       image-repo: europe-docker.pkg.dev/kyma-project/prod/btp-manager
 
+  delete-sm-credentials:
+    name: Delete SM service binding
+    needs: [get-sm-credentials, run-e2e-tests, run-stress-tests, run-performance-tests, run-e2e-upgrade-tests, run-e2e-upgrade-while-deleting-tests, run-e2e-sap-btp-manager-secret-customization-test, run-ca-bundle-probe-e2e]
+    if: ${{ always() && inputs.credentials == 'real' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download BTP CLI
+        run: |
+          mkdir .btpcli
+          bash <(curl https://cli.btp.cloud.sap/btpcli-install.sh) -o .btpcli
+          echo "$(pwd)/.btpcli" >> "$GITHUB_PATH"
+
+      - name: Delete provisioning service bindings
+        if: always()
+        run: |
+          JWT=$(curl -s \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            -H "Accept: application/json; api-version=2.0" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=${{ vars.IAS_TENANT_URL_STAGE }}" \
+            | jq -r '.value')
+          echo "::add-mask::$JWT"
+          btp login \
+            --url "${{ vars.BTP_CLI_URL_STAGE }}" \
+            --subdomain "${{ vars.BTP_GLOBAL_ACCOUNT_STAGE }}" \
+            --idp "${{ vars.BTP_IDP_STAGE }}" \
+            --jwt "$JWT"
+          BINDING_NAMES=$(btp --format json list services/binding \
+            --subaccount "${{ vars.BTP_SUBACCOUNT_ID }}" \
+            --fields-filter "service_instance_id eq '${{ needs.get-sm-credentials.outputs.instance-id }}'" \
+            | jq -r '.[].name')
+          COUNT=$(echo "$BINDING_NAMES" | grep -c . || true)
+          echo "Found $COUNT binding(s) to delete:"
+          echo "$BINDING_NAMES"
+          echo "$BINDING_NAMES" | xargs -I{} btp delete services/binding \
+            --name "{}" \
+            --subaccount "${{ vars.BTP_SUBACCOUNT_ID }}" \
+            --confirm
+
   bump-sec-scanners-config:
     name: Bump sec-scanners-config
-    needs: [validate-release, run-unit-tests, run-e2e-tests, run-stress-tests, run-performance-tests, run-e2e-upgrade-tests, run-e2e-upgrade-while-deleting-tests, run-e2e-sap-btp-manager-secret-customization-test, run-ca-bundle-probe-e2e, build-probe-image]
+    needs: [validate-release, run-unit-tests, run-e2e-tests, run-stress-tests, run-performance-tests, run-e2e-upgrade-tests, run-e2e-upgrade-while-deleting-tests, run-e2e-sap-btp-manager-secret-customization-test, run-ca-bundle-probe-e2e, build-probe-image, delete-sm-credentials]
     runs-on: ubuntu-latest
     env:
       RELEASE_NAME: ${{ inputs.name }}
