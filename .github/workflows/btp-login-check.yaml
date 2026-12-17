@@ -1,0 +1,43 @@
+name: BTP Login Check
+
+on:
+  pull_request:
+    branches: [main]
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  btp-login-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download BTP CLI
+        run: |
+          mkdir .btpcli
+          bash <(curl https://cli.btp.cloud.sap/btpcli-install.sh) -o .btpcli
+          echo "$(pwd)/.btpcli" >> "$GITHUB_PATH"
+
+      - name: Get GitHub-issued JWT
+        id: get-jwt
+        run: |
+          JWT=$(curl -s \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            -H "Accept: application/json; api-version=2.0" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=${{ vars.IAS_TENANT_URL_STAGE }}" \
+            | jq -r '.value')
+          echo "::add-mask::$JWT"
+          echo "jwt=$JWT" >> "$GITHUB_OUTPUT"
+
+      - name: Login to SAP BTP via JWT
+        run: |
+          btp login \
+            --url "${{ vars.BTP_CLI_URL_STAGE }}" \
+            --subdomain "${{ vars.BTP_GLOBAL_ACCOUNT_STAGE }}" \
+            --idp "${{ vars.BTP_IDP_STAGE }}" \
+            --jwt "${{ steps.get-jwt.outputs.jwt }}"
