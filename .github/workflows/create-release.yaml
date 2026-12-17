@@ -158,7 +158,6 @@ jobs:
           SM_CLIENT_ID=$(echo "$BINDING" | jq -r '.clientid')
           SM_TOKEN_URL=$(echo "$BINDING" | jq -r '.url')
           SM_CLIENT_SECRET=$(echo "$BINDING" | jq -r '.clientsecret')
-          echo "::add-mask::$SM_CLIENT_SECRET"
           echo "SM_URL=$SM_URL"
           echo "SM_CLIENT_ID=$SM_CLIENT_ID"
           echo "SM_TOKEN_URL=$SM_TOKEN_URL"
@@ -167,6 +166,7 @@ jobs:
           echo "sm-url=$(echo -n "$SM_URL" | base64 -w 0)" >> "$GITHUB_OUTPUT"
           echo "sm-token-url=$(echo -n "$SM_TOKEN_URL" | base64 -w 0)" >> "$GITHUB_OUTPUT"
           echo "instance-id=$(echo "$BINDING_RAW" | jq -r '.service_instance_id')" >> "$GITHUB_OUTPUT"
+          echo "::add-mask::$SM_CLIENT_SECRET"
 
   run-e2e-tests:
     name: E2E tests
