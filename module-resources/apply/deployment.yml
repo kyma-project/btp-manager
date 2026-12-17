@@ -19,7 +19,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 56417f2af54b0f1c4761f2f8bd93f528f7708f072698810ce9420450255ec343
+        checksum/config: 112dcdfe4e798ccb5cfb60594759e0a9cf8d39534bdd0ee568264a98cb414543
         sidecar.istio.io/inject: "false"
       labels:
         control-plane: controller-manager
@@ -41,7 +41,7 @@ spec:
             - /manager
           env:
             - name: APP_VERSION
-              value: "v0.12.2"
+              value: "v0.12.6"
             - name: GODEBUG
               value: "fips140=only,tlsmlkem=0"
           envFrom:

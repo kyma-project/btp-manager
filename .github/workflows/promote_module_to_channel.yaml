@@ -27,6 +27,9 @@ on:
         required: true
         default: fast
 
+permissions:
+  contents: read
+
 jobs:
   promote:
     name: Promote to ${{ inputs.channel }}
@@ -45,7 +48,7 @@ jobs:
 
       - name: Generate enterprise bot token
         id: enterprise-bot-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
           client-id: ${{ vars.GOPHER_TOOLS_BOT_APP_ID }}
           private-key: ${{ secrets.GOPHER_TOOLS_BOT_APP_PRIVATE_KEY }}
@@ -54,7 +57,7 @@ jobs:
           repositories: module-manifests,release-management
 
       - name: Checkout btp-manager
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: btp-manager
 
@@ -108,13 +111,13 @@ jobs:
             echo "Opened PR already exists, no need to create new one, PR will be updated by push from previous step"
             PR_URL=$(gh pr list -R "${MODULE_MANIFESTS_REPO_URL}" --state open --json headRefName,url | jq -r --arg branch "${BRANCH_NAME}" '.[] | select(.headRefName == $branch) | .url')
           else
-            PR_URL=$(printf '%s\nRisk is Low\n' "${BTP_MANAGER_RELEASES_URL}/${TAG}" \
-              | gh pr create \
+            PR_BODY=$(printf '### Release Details\n\n- **Release:** %s/%s\n- **Release Owner:** %s\n- **Risk Assessment:** Low\n' "${BTP_MANAGER_RELEASES_URL}" "${TAG}" "${{ vars.RELEASE_OWNER }}")
+            PR_URL=$(gh pr create \
               -B main \
               -H ${BRANCH_NAME} \
               -R "${MODULE_MANIFESTS_REPO_URL}" \
               --title "Promote BTP Manager ${TAG} to ${CHANNEL} channel" \
-              --body-file -)
+              --body "${PR_BODY}")
             echo "${PR_URL}" | tee $GITHUB_STEP_SUMMARY
           fi
 

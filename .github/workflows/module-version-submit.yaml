@@ -36,6 +36,9 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   submit:
     runs-on: ubuntu-latest
@@ -65,7 +68,7 @@ jobs:
 
       - name: Generate enterprise bot token
         id: enterprise-bot-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
           client-id: ${{ vars.GOPHER_TOOLS_BOT_APP_ID }}
           private-key: ${{ secrets.GOPHER_TOOLS_BOT_APP_PRIVATE_KEY }}
@@ -171,10 +174,11 @@ jobs:
               exit 0
           fi
 
+          PR_BODY=$(printf '### Release Details\n\n- **Release:** %s/%s\n- **Release Owner:** %s\n- **Risk Assessment:** Low\n' "${BTP_MANAGER_RELEASES_URL}" "${TAG}" "${{ vars.RELEASE_OWNER }}")
           gh pr create \
             -B main \
             -H ${BRANCH_NAME} \
             -R https://${{ vars.GH_TOOLS_HOST }}/kyma/${{ vars.MODULE_MANIFESTS_REPO_NAME }}/ \
             --title "Submit BTP Manager version ${TAG}" \
-            --body "${BTP_MANAGER_RELEASES_URL}/${TAG}" \
+            --body "${PR_BODY}" \
             | tee $GITHUB_STEP_SUMMARY
