@@ -81,6 +81,9 @@ jobs:
           TOKEN_URL=$(echo "$BINDING" | jq -r '.url')
           CLIENT_SECRET=$(echo "$BINDING" | jq -r '.clientsecret')
           echo "::add-mask::$CLIENT_SECRET"
+          echo "SM_URL=$SM_URL"
+          echo "CLIENT_ID=$CLIENT_ID"
+          echo "TOKEN_URL=$TOKEN_URL"
           echo "SM_CLIENT_ID=$(echo -n "$CLIENT_ID" | base64)" >> "$GITHUB_ENV"
           echo "SM_CLIENT_SECRET=$(echo -n "$CLIENT_SECRET" | base64)" >> "$GITHUB_ENV"
           echo "SM_URL=$(echo -n "$SM_URL" | base64)" >> "$GITHUB_ENV"
