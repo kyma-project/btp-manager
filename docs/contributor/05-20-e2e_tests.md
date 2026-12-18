@@ -72,7 +72,7 @@ The scripts create the required prerequisites, get the BTP Manager and BtpOperat
 
 When a release workflow runs with `credentials == 'real'`, the following happens automatically:
 
-1. A `create-sm-service-binding` job runs before the tests. It:
+1. The `create-sm-service-binding` job runs before the tests. It performs the following steps:
    1. Downloads and installs the btp CLI.
    2. Requests a GitHub-issued OIDC JWT token.
    3. Logs in to SAP BTP using that JWT.
