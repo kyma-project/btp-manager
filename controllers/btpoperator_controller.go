@@ -167,7 +167,7 @@ func (r *BtpOperatorReconciler) SetDeprovisioningHandler(h deprovisioning.Handle
 //+kubebuilder:rbac:groups="coordination.k8s.io",resources=leases,verbs=create;get;list;update
 //+kubebuilder:rbac:groups="",resources="namespaces",verbs=get;list;watch
 //+kubebuilder:rbac:groups="",resources="pods",verbs=get;list;delete
-//+kubebuilder:rbac:groups="",resources="events",verbs=create
+//+kubebuilder:rbac:groups="",resources="events",verbs=create;delete;get;list;patch;update;watch
 //+kubebuilder:rbac:groups="networking.k8s.io",resources="networkpolicies",verbs=get;list;watch;create;update;patch;delete;deletecollection
 //+kubebuilder:rbac:groups="",resources="serviceaccounts",verbs=get;create;update;patch;deletecollection
 //+kubebuilder:rbac:groups="",resources="services",verbs=get;create;update;patch;deletecollection
