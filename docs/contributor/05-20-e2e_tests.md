@@ -73,11 +73,11 @@ The scripts create the required prerequisites, get the BTP Manager and BtpOperat
 When a release workflow runs with `credentials == 'real'`, the following happens automatically:
 
 1. A `create-sm-service-binding` job runs before the tests. It:
-   - Downloads and installs the BTP CLI.
-   - Requests a GitHub-issued OIDC JWT token.
-   - Logs in to SAP BTP using that JWT.
-   - Creates a Service Manager service binding with a dynamically generated name on the `e2e-test-sm` Service Manager instance in the `e2e-test-btp-manager` subaccount of the `kyma-gopher` global account on the Canary environment.
-   - Outputs the binding name (`sm-binding-name`) and the SM instance ID (`sm-instance-id`) for downstream jobs.
+   1. Downloads and installs the btp CLI.
+   2. Requests a GitHub-issued OIDC JWT token.
+   3. Logs in to SAP BTP using that JWT.
+   4. Creates a Service Manager service binding with a dynamically generated name on the `e2e-test-sm` Service Manager instance in the `e2e-test-btp-manager` subaccount of the `kyma-gopher` global account in the Canary environment.
+   5. Outputs the binding name (`sm-binding-name`) and the SM instance ID (`sm-instance-id`) for downstream jobs.
 
 2. Each test job (`run-e2e-tests-reusable`, `run-e2e-upgrade-tests-reusable`, `run-performance-tests-reusable`) receives `sm-binding-name` as an input and:
    - Downloads the BTP CLI and obtains its own OIDC JWT.
