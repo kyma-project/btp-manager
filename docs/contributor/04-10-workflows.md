@@ -251,8 +251,7 @@ The job performs the following steps:
 
 1. Prepares the k3s cluster with the Docker registry
 2. Waits for the binary image to be ready in the registry
-3. Installs the module with `EnableLimitedCache: true` in `btp-operator-configmap.yaml` ConfigMap to force the SAP BTP
-   service operator to use the LimitedCache feature.
+3. Installs the module with `EnableLimitedCache: true` in the `btp-operator-configmap.yaml` ConfigMap to force the SAP BTP service operator to use the LimitedCache feature.
 
 <details>
 <summary>Post Start-Up Check</summary>
