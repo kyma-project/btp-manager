@@ -13,6 +13,11 @@ on:
         description: Binary image tag
         required: true
         type: string
+      sm-binding-name:
+        description: Name of the SM service binding to fetch credentials from
+        required: false
+        type: string
+
 jobs:
   run-e2e-upgrade-tests:
     runs-on: ubuntu-latest
@@ -29,10 +34,53 @@ jobs:
       - name: Prepare k3s cluster and docker registry
         run: "./scripts/testing/k3s-setup.sh --wait"
 
+      - name: Download BTP CLI
+        run: |
+          mkdir .btpcli
+          bash <(curl https://cli.btp.cloud.sap/btpcli-install.sh) -o .btpcli
+          echo "$(pwd)/.btpcli" >> "$GITHUB_PATH"
+
+      - name: Get GitHub-issued JWT
+        id: get-jwt
+        run: |
+          JWT=$(curl -s \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            -H "Accept: application/json; api-version=2.0" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=${{ vars.IAS_TENANT_URL_STAGE }}" \
+            | jq -r '.value')
+          echo "::add-mask::$JWT"
+          echo "jwt=$JWT" >> "$GITHUB_OUTPUT"
+
+      - name: Login to SAP BTP via JWT
+        run: |
+          btp login \
+            --url "${{ vars.BTP_CLI_URL_STAGE }}" \
+            --subdomain "${{ vars.BTP_GLOBAL_ACCOUNT_STAGE }}" \
+            --idp "${{ vars.BTP_IDP_STAGE }}" \
+            --jwt "${{ steps.get-jwt.outputs.jwt }}"
+
+      - name: Fetch SM credentials from service binding
+        run: |
+          BINDING=$(btp --format json get services/binding \
+            --name "${{ inputs.sm-binding-name }}" \
+            --subaccount "${{ vars.BTP_SUBACCOUNT_ID }}")
+          SM_URL=$(echo "$BINDING" | jq -r '.credentials.sm_url')
+          SM_CLIENT_ID=$(echo "$BINDING" | jq -r '.credentials.clientid')
+          SM_TOKEN_URL=$(echo "$BINDING" | jq -r '.credentials.url')
+          SM_CLIENT_SECRET=$(echo "$BINDING" | jq -r '.credentials.clientsecret')
+          echo "SM_URL=$SM_URL"
+          echo "SM_CLIENT_ID=$SM_CLIENT_ID"
+          echo "SM_TOKEN_URL=$SM_TOKEN_URL"
+          echo "::add-mask::$SM_CLIENT_SECRET"
+          echo "SM_CLIENT_ID=$(echo -n "$SM_CLIENT_ID" | base64 -w 0)" >> "$GITHUB_ENV"
+          echo "SM_CLIENT_SECRET=$(echo -n "$SM_CLIENT_SECRET" | base64 -w 0)" >> "$GITHUB_ENV"
+          echo "SM_URL=$(echo -n "$SM_URL" | base64 -w 0)" >> "$GITHUB_ENV"
+          echo "SM_TOKEN_URL=$(echo -n "$SM_TOKEN_URL" | base64 -w 0)" >> "$GITHUB_ENV"
+
       - name: Run tests
         env:
-          SM_CLIENT_ID: ${{ secrets.CLIENT_ID }}
-          SM_CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
-          SM_URL: ${{ secrets.SM_URL }}
-          SM_TOKEN_URL: ${{ secrets.TOKENURL }}
+          SM_CLIENT_ID: ${{ env.SM_CLIENT_ID }}
+          SM_CLIENT_SECRET: ${{ env.SM_CLIENT_SECRET }}
+          SM_URL: ${{ env.SM_URL }}
+          SM_TOKEN_URL: ${{ env.SM_TOKEN_URL }}
         run: "./scripts/testing/run_e2e_module_upgrade_tests.sh ${{ inputs.image-repo }} ${{ inputs.image-tag }}"

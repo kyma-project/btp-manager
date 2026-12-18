@@ -18,6 +18,7 @@ on:
       - "module-chart/**"
 
 permissions:
+  id-token: write
   contents: read
 
 jobs:
