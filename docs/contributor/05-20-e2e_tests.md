@@ -86,7 +86,7 @@ When a release workflow runs with `credentials == 'real'`, the following happens
    4. Base64-encodes the values and injects them into the `sap-btp-manager` Secret resource.
 
 3. After all tests finish, a `delete-sm-credentials` job runs unconditionally. It performs the following steps:
-   - Logs in to SAP BTP via a fresh OIDC JWT.
-   - Lists and deletes all service bindings on the SM instance, regardless of whether the tests passed or failed.
+   1. Logs in to SAP BTP using a fresh OIDC JWT.
+   2. Lists and deletes all service bindings on the Service Manager instance, regardless of whether the tests passed or failed.
 
 The release workflows declare `id-token: write` permission to allow GitHub to issue OIDC tokens.
