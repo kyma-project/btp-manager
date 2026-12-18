@@ -80,10 +80,10 @@ When a release workflow runs with `credentials == 'real'`, the following happens
    5. Outputs the binding name (`sm-binding-name`) and the SM instance ID (`sm-instance-id`) for downstream jobs.
 
 2. Each test job (`run-e2e-tests-reusable`, `run-e2e-upgrade-tests-reusable`, `run-performance-tests-reusable`) receives `sm-binding-name` as an input and performs the following steps:
-   - Downloads the BTP CLI and obtains its own OIDC JWT.
-   - Logs in to SAP BTP.
-   - Fetches the credentials from the named binding.
-   - Base64-encodes the values and injects them into the `sap-btp-manager` Kyma Secret resource.
+   1. Downloads the btp CLI and obtains its own OIDC JWT.
+   2. Logs in to SAP BTP.
+   3. Fetches the credentials from the named binding.
+   4. Base64-encodes the values and injects them into the `sap-btp-manager` Secret resource.
 
 3. After all tests finish, a `delete-sm-credentials` job runs unconditionally. It:
    - Logs in to SAP BTP via a fresh OIDC JWT.
