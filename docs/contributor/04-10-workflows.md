@@ -126,11 +126,14 @@ The [`run-e2e-tests-reusable`](/.github/workflows/run-e2e-tests-reusable.yaml) w
 cluster.
 You pass the following parameters from the calling workflow:
 
-| Parameter name        | Required | Description                                                            |
-|-----------------------|----------|------------------------------------------------------------------------|
-| **image-repo**        | yes      | Binary image registry reference                                        |
-| **image-tag**         | yes      | Binary image tag                                                       |
+| Parameter name        | Required | Description                                                             |
+|-----------------------|----------|-------------------------------------------------------------------------|
+| **image-repo**        | yes      | Binary image registry reference                                         |
+| **image-tag**         | yes      | Binary image tag                                                        |
+| **credentials-mode**  | yes      | Specifies whether to use real or dummy credentials                      |
 | **last-k3s-versions** | no       | Number of most recent k3s versions to be used for tests, default = `1` |
+| **release**           | no       | Determines if the workflow is called from a release; default = `false`  |
+| **sm-binding-name**   | no       | Name of the Service Manager binding to fetch credentials from (used when **credentials-mode** is `real`) |
 
 The workflow performs the following actions:
 
@@ -151,6 +154,25 @@ The workflow performs the following actions:
 - Checks out code and sets up the cache
 - Sets up the Go environment
 - Invokes `make test`
+
+### E2E Upgrade Tests
+
+The [`run-e2e-upgrade-tests-reusable`](/.github/workflows/run-e2e-upgrade-tests-reusable.yaml) workflow runs the E2E
+upgrade tests on the k3s cluster.
+You pass the following parameters from the calling workflow:
+
+| Parameter name      | Required | Description                                                                                              |
+|---------------------|----------|----------------------------------------------------------------------------------------------------------|
+| **image-repo**      | yes      | Binary image registry reference                                                                          |
+| **image-tag**       | yes      | Binary image tag                                                                                         |
+| **sm-binding-name** | no       | Name of the Service Manager binding to fetch credentials from; replaces static secret credentials when provided |
+
+The workflow performs the following actions:
+
+- Prepares the k3s cluster with the Docker registry
+- Waits for the binary image to be ready in the registry
+- Fetches Service Manager credentials from the named binding when **sm-binding-name** is provided
+- Runs the E2E upgrade tests on the cluster
 
 ### E2E BTP Manager Secret Customization Test
 
@@ -176,11 +198,12 @@ The workflow performs the following actions:
 The [`run-performance-tests-reusable`](/.github/workflows/run-performance-tests-reusable.yaml) workflow runs performance
 tests on the k3s cluster. The following parameters are required from the calling workflow:
 
-| Parameter name       | Required | Description                                        |
-|----------------------|----------|----------------------------------------------------|
-| **image-repo**       | yes      | Binary image registry reference                    |
-| **image-tag**        | yes      | Binary image tag                                   |
-| **credentials-mode** | yes      | Specifies whether to use real or dummy credentials |
+| Parameter name       | Required | Description                                                                                              |
+|----------------------|----------|----------------------------------------------------------------------------------------------------------|
+| **image-repo**       | yes      | Binary image registry reference                                                                          |
+| **image-tag**        | yes      | Binary image tag                                                                                         |
+| **credentials-mode** | yes      | Specifies whether to use real or dummy credentials                                                       |
+| **sm-binding-name**  | no       | Name of the Service Manager binding to fetch credentials from (used when **credentials-mode** is `real`) |
 
 The workflow performs the following actions for all jobs:
 

@@ -68,19 +68,25 @@ The Kubernetes cluster is created, and the sources are checked out.
 The workflows wait till the binary image is available for fetching.
 The scripts create the required prerequisites, get the BTP Manager and BtpOperator installed or upgraded, validate expected statuses, and get BtpOperator and BTP Manager uninstalled.
 
-### Real Credentials Rotation
+### Real Credentials
 
-Real credentials used in the test are configured as repository secrets.
-The following secrets are used and substituted in the `sap-btp-manager` Kyma Secret resource:
-- SM_CLIENT_ID - Service Manager client ID, `data.clientid`
-- SM_CLIENT_SECRET - Service Manager client secret, `data.clientsecret`
-- SM_URL - Service Manager URL, `data.sm_url`
-- SM_TOKEN_URL - Service Manager token URL, `data.tokenurl`  
-All secrets should be base64 encoded. Caveat of the new line character at the end of the secret value.
+When a release workflow runs with `credentials == 'real'`, the following happens automatically:
 
-The following bash command could be used to encode the secret:
+1. A `create-sm-service-binding` job runs before the tests. It:
+   - Downloads and installs the BTP CLI.
+   - Requests a GitHub-issued OIDC JWT token.
+   - Logs in to SAP BTP using that JWT.
+   - Creates a Service Manager service binding with a dynamically generated name on the `e2e-test-sm` Service Manager instance in the `e2e-test-btp-manager` subaccount of the `kyma-gopher` global account on the Canary environment.
+   - Outputs the binding name (`sm-binding-name`) and the SM instance ID (`sm-instance-id`) for downstream jobs.
 
-```echo -n "secret" | base64``` 
+2. Each test job (`run-e2e-tests-reusable`, `run-e2e-upgrade-tests-reusable`, `run-performance-tests-reusable`) receives `sm-binding-name` as an input and:
+   - Downloads the BTP CLI and obtains its own OIDC JWT.
+   - Logs in to SAP BTP.
+   - Fetches the credentials from the named binding.
+   - Base64-encodes the values and injects them into the `sap-btp-manager` Kyma Secret resource.
 
-Currently used values are taken from Service Binding `e2e-test-sm` created for the `e2e-test-sm` Service Manager instance in the `e2e-test-btp-manager` subaccount of the `kyma-gopher` global account on the Canary environment.
-In case of credentials rotation, the secrets should be updated in the repository secrets, regardless of the location and naming of the Service Manager instance and Secret Binding used.
+3. After all tests finish, a `delete-sm-credentials` job runs unconditionally. It:
+   - Logs in to SAP BTP via a fresh OIDC JWT.
+   - Lists and deletes all service bindings on the SM instance, regardless of whether the tests passed or failed.
+
+The release workflows declare `id-token: write` permission to allow GitHub to issue OIDC tokens.
