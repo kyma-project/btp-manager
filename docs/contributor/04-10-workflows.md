@@ -110,8 +110,7 @@ You pass the following parameters from the calling workflow:
 The workflow performs the following actions:
 
 1. Fetches the **last-k3s-versions** tag versions of k3s releases
-2. Prepares the **last-k3s-versions** k3s clusters with the Docker registries using the list of versions from the
-   previous step
+2. Prepares the **last-k3s-versions** k3s clusters with the Docker registries using the list of versions from the previous step
 3. Waits for the binary image to be ready in the registry
 4. Runs the E2E tests on the clusters
 5. Waits for all tests to finish
