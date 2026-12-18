@@ -79,7 +79,7 @@ When a release workflow runs with `credentials == 'real'`, the following happens
    4. Creates a Service Manager service binding with a dynamically generated name on the `e2e-test-sm` Service Manager instance in the `e2e-test-btp-manager` subaccount of the `kyma-gopher` global account in the Canary environment.
    5. Outputs the binding name (`sm-binding-name`) and the SM instance ID (`sm-instance-id`) for downstream jobs.
 
-2. Each test job (`run-e2e-tests-reusable`, `run-e2e-upgrade-tests-reusable`, `run-performance-tests-reusable`) receives `sm-binding-name` as an input and:
+2. Each test job (`run-e2e-tests-reusable`, `run-e2e-upgrade-tests-reusable`, `run-performance-tests-reusable`) receives `sm-binding-name` as an input and performs the following steps:
    - Downloads the BTP CLI and obtains its own OIDC JWT.
    - Logs in to SAP BTP.
    - Fetches the credentials from the named binding.
