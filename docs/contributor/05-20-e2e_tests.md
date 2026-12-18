@@ -85,7 +85,7 @@ When a release workflow runs with `credentials == 'real'`, the following happens
    3. Fetches the credentials from the named binding.
    4. Base64-encodes the values and injects them into the `sap-btp-manager` Secret resource.
 
-3. After all tests finish, a `delete-sm-credentials` job runs unconditionally. It:
+3. After all tests finish, a `delete-sm-credentials` job runs unconditionally. It performs the following steps:
    - Logs in to SAP BTP via a fresh OIDC JWT.
    - Lists and deletes all service bindings on the SM instance, regardless of whether the tests passed or failed.
 
