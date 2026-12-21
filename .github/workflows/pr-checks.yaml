@@ -39,6 +39,8 @@ jobs:
               sleep 60
               continue
             fi
+            # Keep only the latest run per check name (sort by id desc, then unique_by takes first = newest)
+            checks=$(echo "$checks" | jq -rs '[.[] | {name,status,conclusion,id}] | sort_by(.id) | reverse | unique_by(.name) | .[] | @json')
             while IFS= read -r check; do
               name=$(echo "$check" | jq -r '.name')
               status=$(echo "$check" | jq -r '.status')

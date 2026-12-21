@@ -4,10 +4,10 @@
 
 The workflow performs the following actions:
 
-- Updates the chart (`module-chart/chart`) to the latest version
-- Uploads the operand's container images to the Kyma container images repository (`europe-docker.pkg.dev/kyma-project/prod`)
-- Renders the resource templates from the newest chart
-- Creates a PR with the changes.
+1. Updates the chart (`module-chart/chart`) to the latest version
+2. Uploads the operand's container images to the Kyma container images repository (`europe-docker.pkg.dev/kyma-project/prod`)
+3. Renders the resource templates from the newest chart
+4. Creates a PR with the changes.
 
 The created pull request requires a manual approval. All GitHub checks are triggered on the pull request. The workflow
 works on the following shell scripts:
@@ -98,20 +98,22 @@ The [`run-e2e-tests-reusable`](/.github/workflows/run-e2e-tests-reusable.yaml) w
 cluster.
 You pass the following parameters from the calling workflow:
 
-| Parameter name        | Required | Description                                                            |
-|-----------------------|----------|------------------------------------------------------------------------|
-| **image-repo**        | yes      | Binary image registry reference                                        |
-| **image-tag**         | yes      | Binary image tag                                                       |
+| Parameter name        | Required | Description                                                             |
+|-----------------------|----------|-------------------------------------------------------------------------|
+| **image-repo**        | yes      | Binary image registry reference                                         |
+| **image-tag**         | yes      | Binary image tag                                                        |
+| **credentials-mode**  | yes      | Specifies whether to use real or dummy credentials                      |
 | **last-k3s-versions** | no       | Number of most recent k3s versions to be used for tests, default = `1` |
+| **release**           | no       | Determines if the workflow is called from a release; default = `false`  |
+| **sm-binding-name**   | no       | Name of the Service Manager binding to fetch credentials from (used when **credentials-mode** is `real`) |
 
 The workflow performs the following actions:
 
-- Fetches the **last-k3s-versions** tag versions of k3s releases
-- Prepares the **last-k3s-versions** k3s clusters with the Docker registries using the list of versions from the
-  previous step
-- Waits for the binary image to be ready in the registry
-- Runs the E2E tests on the clusters
-- Waits for all tests to finish
+1. Fetches the **last-k3s-versions** tag versions of k3s releases
+2. Prepares the **last-k3s-versions** k3s clusters with the Docker registries using the list of versions from the previous step
+3. Waits for the binary image to be ready in the registry
+4. Runs the E2E tests on the clusters
+5. Waits for all tests to finish
 
 ### Unit Tests
 
@@ -120,9 +122,28 @@ No parameters are passed from the calling workflow (callee).
 
 The workflow performs the following actions:
 
-- Checks out code and sets up the cache
-- Sets up the Go environment
-- Invokes `make test`
+1. Checks out code and sets up the cache
+2. Sets up the Go environment
+3. Invokes `make test`
+
+### E2E Upgrade Tests
+
+The [`run-e2e-upgrade-tests-reusable`](/.github/workflows/run-e2e-upgrade-tests-reusable.yaml) workflow runs the E2E
+upgrade tests on the k3s cluster.
+You pass the following parameters from the calling workflow:
+
+| Parameter name      | Required | Description                                                                                              |
+|---------------------|----------|----------------------------------------------------------------------------------------------------------|
+| **image-repo**      | yes      | Binary image registry reference                                                                          |
+| **image-tag**       | yes      | Binary image tag                                                                                         |
+| **sm-binding-name** | no       | Name of the Service Manager binding to fetch credentials from; replaces static secret credentials when provided |
+
+The workflow performs the following actions:
+
+1. Prepares the k3s cluster with the Docker registry
+2. Waits for the binary image to be ready in the registry
+3. Fetches Service Manager credentials from the named binding when **sm-binding-name** is provided
+4. Runs the E2E upgrade tests on the cluster
 
 ### E2E BTP Manager Secret Customization Test
 
@@ -137,27 +158,28 @@ The following parameters are required from the calling workflow:
 
 The workflow performs the following actions:
 
-- Prepares the k3s cluster with the Docker registry
-- Waits for the binary image to be ready in the registry
-- Installs the module
-- Runs the E2E BTP Manager secret customization test on the cluster
+1. Prepares the k3s cluster with the Docker registry
+2. Waits for the binary image to be ready in the registry
+3. Installs the module
+4. Runs the E2E BTP Manager secret customization test on the cluster
 
 ### Performance Tests
 
 The [`run-performance-tests-reusable`](/.github/workflows/run-performance-tests-reusable.yaml) workflow runs performance
 tests on the k3s cluster. The following parameters are required from the calling workflow:
 
-| Parameter name       | Required | Description                                        |
-|----------------------|----------|----------------------------------------------------|
-| **image-repo**       | yes      | Binary image registry reference                    |
-| **image-tag**        | yes      | Binary image tag                                   |
-| **credentials-mode** | yes      | Specifies whether to use real or dummy credentials |
+| Parameter name       | Required | Description                                                                                              |
+|----------------------|----------|----------------------------------------------------------------------------------------------------------|
+| **image-repo**       | yes      | Binary image registry reference                                                                          |
+| **image-tag**        | yes      | Binary image tag                                                                                         |
+| **credentials-mode** | yes      | Specifies whether to use real or dummy credentials                                                       |
+| **sm-binding-name**  | no       | Name of the Service Manager binding to fetch credentials from (used when **credentials-mode** is `real`) |
 
 The workflow performs the following actions for all jobs:
 
-- Prepares the k3s cluster with the Docker registry
-- Waits for the binary image to be ready in the registry
-- Installs the module
+1. Prepares the k3s cluster with the Docker registry
+2. Waits for the binary image to be ready in the registry
+3. Installs the module
 
 <details>
 <summary>Frequent Secret Update Test</summary>
@@ -227,10 +249,9 @@ Stress tests are run on the k3s cluster as a separate job.
 
 The job performs the following steps:
 
-- Prepares the k3s cluster with the Docker registry
-- Waits for the binary image to be ready in the registry
-- Installs the module with `EnableLimitedCache: true` in `btp-operator-configmap.yaml` ConfigMap to force the SAP BTP
-  service operator to use the LimitedCache feature.
+1. Prepares the k3s cluster with the Docker registry
+2. Waits for the binary image to be ready in the registry
+3. Installs the module with `EnableLimitedCache: true` in the `btp-operator-configmap.yaml` ConfigMap to force the SAP BTP service operator to use the LimitedCache feature.
 
 <details>
 <summary>Post Start-Up Check</summary>
