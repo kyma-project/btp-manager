@@ -8,7 +8,7 @@ metadata:
   labels:
     "services.cloud.sap.com/managed-by-sap-btp-operator": "true"
 data:
-  CLUSTER_ID: 05b5b662-9435-4d39-b32b-bb614e37d567
+  CLUSTER_ID: 31302351-e9f4-4805-b7e4-6a731d348ead
   MANAGEMENT_NAMESPACE: kyma-system
   RELEASE_NAMESPACE: kyma-system
   ENABLE_LIMITED_CACHE: "true"
