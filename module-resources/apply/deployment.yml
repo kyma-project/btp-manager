@@ -19,7 +19,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 112dcdfe4e798ccb5cfb60594759e0a9cf8d39534bdd0ee568264a98cb414543
+        checksum/config: 0f89021025cd7bbefb9acb85cc3184eee586b2eb78c60c06f87375f9725aca9e
         sidecar.istio.io/inject: "false"
       labels:
         control-plane: controller-manager
@@ -41,15 +41,12 @@ spec:
             - /manager
           env:
             - name: APP_VERSION
-              value: "v0.12.6"
+              value: "v0.12.8"
             - name: GODEBUG
               value: "fips140=only,tlsmlkem=0"
           envFrom:
             - configMapRef:
                 name: sap-btp-operator-config
-            - secretRef:
-                name: sap-btp-operator-clusterid
-                optional: true
           image: ""
           imagePullPolicy: IfNotPresent
           securityContext:
